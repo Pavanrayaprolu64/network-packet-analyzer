@@ -65,17 +65,3 @@ During one user-run capture on the local Wi-Fi interface, the app recorded 385 m
 | ARP | 6 | 306 |
 
 This is a sample manual run, not a benchmark. The 443 destination-port traffic was labeled TCP; the app does not decrypt HTTPS.
-
-## Screenshots and video
-
-For a public README screenshot, capture the dashboard using **synthetic demo data** so the image does not disclose live addresses or DNS names. Save it as `screenshots/dashboard-demo.png` and add this Markdown below:
-
-```markdown
-![Dashboard showing synthetic packet records](screenshots/dashboard-demo.png)
-```
-
-For a short demonstration video, show setup briefly, load synthetic data, demonstrate the protocol filter and CSV export, explain the packet fields, then show live capture only if you have authorization. Do not include live IP addresses, DNS names, credentials, or other private traffic in a public recording.
-
-## Before sharing
-
-The built-in Flask server is intended for local learning. Do not expose it to a public network. Add automated checks with synthetic Scapy packets and review all screenshots and files before making a GitHub repository public. `packets.db`, virtual environments, `.env`, CSV exports, and root-level screenshots are excluded by `.gitignore`.
