@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Network Packet Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top"><div><p class="eyebrow">CYBERSECURITY LEARNING LAB</p><h1>Network Packet Analyzer</h1><p>Inspect packet metadata from a synthetic demo or an interface you are authorized to monitor.</p></div><span class="badge">Metadata only</span></header>
+  <main>
+    <section class="notice"><strong>Use responsibly.</strong> Capture only traffic on devices and networks you own or have explicit permission to inspect. Keep captures brief. The app stores metadata only; it does not save full packet payloads.</section>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <section class="grid controls">
+      <article class="card"><h2>Live capture</h2><p class="muted">Scapy and Npcap (Windows) are needed. Start only after selecting an authorized interface.</p>
+        {% if state.running %}<p class="live">● Capturing on {{ state.interface }}</p><form method="post" action="{{ url_for('capture_stop') }}"><button class="danger">Stop capture</button></form>
+        {% else %}<form method="post" action="{{ url_for('capture_start') }}"><label for="interface">Network interface</label><select id="interface" name="interface" required><option value="">Choose an interface</option>{% for item in interfaces %}<option value="{{ item }}">{{ item }}</option>{% endfor %}</select><button {% if not interfaces %}disabled{% endif %}>Start capture</button></form>{% if not interfaces %}<p class="small">Scapy interface list unavailable. Install dependencies and capture driver first.</p>{% endif %}{% endif %}
+      </article>
+      <article class="card"><h2>Explore the dashboard</h2><p class="muted">Add a handful of invented packets to see how protocol filters, counts, and history work. No network traffic is collected.</p><form method="post" action="{{ url_for('demo_data') }}"><button class="secondary">Load synthetic demo</button></form></article>
+    </section>
+    <section class="grid stats">{% for row in stats %}<article class="stat"><span>{{ row.protocol }}</span><strong>{{ row.count }}</strong><small>packets · {{ row.bytes or 0 }} bytes</small></article>{% else %}<article class="stat empty">No packets yet. Load the synthetic demo to explore.</article>{% endfor %}</section>
+    <section class="card"><div class="section-head"><div><h2>Packet records</h2><p class="muted">Most recent 250 records; payloads are not stored.</p></div><div class="filter"><form class="filter" method="get"><label for="protocol">Protocol</label><select id="protocol" name="protocol" onchange="this.form.submit()"><option value="">All protocols</option>{% for row in stats %}<option value="{{ row.protocol }}" {% if selected==row.protocol %}selected{% endif %}>{{ row.protocol }}</option>{% endfor %}</select><noscript><button class="secondary">Filter</button></noscript></form><a class="export" href="{{ url_for('export_csv', protocol=selected) if selected else url_for('export_csv') }}">Export metadata CSV</a></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Size</th><th>Summary</th></tr></thead><tbody>{% for p in packets %}<tr><td>{{ p.captured_at }}</td><td>{{ p.source_ip or '—' }}{% if p.source_port %}:{{ p.source_port }}{% endif %}</td><td>{{ p.destination_ip or '—' }}{% if p.destination_port %}:{{ p.destination_port }}{% endif %}</td><td><span class="pill">{{ p.protocol }}</span></td><td>{{ p.packet_size }} B</td><td>{{ p.summary }}</td></tr>{% else %}<tr><td colspan="6" class="empty">No records match this view.</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+    <section class="card"><div class="section-head"><div><h2>Recent capture sessions</h2><p class="muted">A session groups records from one live capture or demo load.</p></div><form method="post" action="{{ url_for('clear_history') }}" onsubmit="return confirm('Clear all local packet records and session history?')"><button class="quiet">Clear local history</button></form></div><div class="table-wrap"><table><thead><tr><th>Session</th><th>Interface</th><th>Started</th><th>Ended</th><th>Status</th></tr></thead><tbody>{% for s in sessions %}<tr><td>#{{ s.id }}</td><td>{{ s.interface_name }}</td><td>{{ s.started_at }}</td><td>{{ s.ended_at or '—' }}</td><td>{{ s.status }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No sessions yet.</td></tr>{% endfor %}</tbody></table></div></section>
+  </main><footer>Local learning project · Runs on 127.0.0.1 · No cloud service</footer>
+</body></html>
